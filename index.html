@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小胡的苹果日记</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff5f0 0%, #fff9f0 50%, #f0f8ff 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    padding: 2rem 1rem 4rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .bg-deco {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0.06;
+    font-size: 40px;
+    overflow: hidden;
+  }
+
+  .bg-deco span {
+    position: absolute;
+  }
+
+  .card-main {
+    position: relative; z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.92);
+    border-radius: 28px;
+    border: 1.5px solid #ffd6b0;
+    padding: 2.5rem 2rem 2rem;
+    box-shadow: 0 4px 40px rgba(220,120,40,0.08);
+  }
+
+  .fox-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 6px;
+  }
+
+  .greeting {
+    font-size: 22px;
+    font-weight: 600;
+    color: #c85a00;
+    text-align: center;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1.5px dashed #ffd6b0;
+    margin: 1.5rem 0;
+  }
+
+  .question-label {
+    font-size: 16px;
+    color: #7a3a00;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input[type=number] {
+    flex: 1;
+    height: 44px;
+    border-radius: 14px;
+    border: 1.5px solid #ffc48a;
+    padding: 0 1rem;
+    font-size: 18px;
+    font-family: inherit;
+    color: #7a3a00;
+    background: #fffaf6;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type=number]:focus { border-color: #ff8c42; }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { opacity: 1; }
+
+  .btn-roll {
+    height: 44px;
+    padding: 0 1.5rem;
+    background: #ff8c42;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .btn-roll:hover { background: #e57835; }
+  .btn-roll:active { transform: scale(0.96); }
+
+  .result-box {
+    margin-top: 1.5rem;
+    background: linear-gradient(135deg, #fff3e8, #fff8f0);
+    border: 1.5px solid #ffc48a;
+    border-radius: 20px;
+    padding: 1.5rem 1.5rem 1.25rem;
+    display: none;
+  }
+
+  .result-box.show { display: block; }
+
+  .result-num {
+    font-size: 52px;
+    font-weight: 600;
+    color: #e06000;
+    text-align: center;
+    line-height: 1;
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .result-label {
+    font-size: 13px;
+    color: #a07040;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .result-msg {
+    font-size: 15px;
+    color: #7a3a00;
+    line-height: 1.7;
+    background: white;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    border: 1px solid #ffd9b0;
+  }
+
+  .warning-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 0.75rem;
+    font-size: 13px;
+    color: #b85000;
+    background: #fff0e0;
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #ffc070;
+  }
+
+  .report-btn {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    height: 44px;
+    background: white;
+    color: #c85a00;
+    border: 1.5px solid #ffc48a;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+    font-family: inherit;
+  }
+
+  .report-btn:hover { background: #fff3e8; }
+  .report-btn:active { transform: scale(0.97); }
+
+  .report-area {
+    display: none;
+    margin-top: 0.75rem;
+  }
+
+  .report-area.show { display: block; }
+
+  textarea {
+    width: 100%;
+    border: 1.5px solid #ffc48a;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    font-size: 14px;
+    font-family: inherit;
+    color: #7a3a00;
+    background: #fffaf6;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: #ff8c42; }
+
+  .submit-btn {
+    margin-top: 0.5rem;
+    height: 40px;
+    padding: 0 1.25rem;
+    background: #ff8c42;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.15s;
+  }
+
+  .submit-btn:hover { background: #e57835; }
+  .submit-btn:active { transform: scale(0.96); }
+
+  .thanks-msg {
+    display: none;
+    font-size: 14px;
+    color: #5a8c4e;
+    background: #f0faf0;
+    border: 1px solid #b0d8a0;
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+
+  .thanks-msg.show { display: block; }
+
+  .fox-footer {
+    text-align: center;
+    font-size: 12px;
+    color: #c0906a;
+    margin-top: 1.5rem;
+  }
+
+  .paw-trail {
+    margin-top: 0.4rem;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-deco">
+  <span style="top:5%;left:8%">🐾</span>
+  <span style="top:15%;left:75%">🍎</span>
+  <span style="top:30%;left:3%">🦊</span>
+  <span style="top:50%;left:88%">🐾</span>
+  <span style="top:65%;left:15%">🍎</span>
+  <span style="top:80%;left:60%">🦊</span>
+  <span style="top:90%;left:40%">🐾</span>
+</div>
+
+<div class="card-main">
+  <div class="fox-head">
+    <div class="greeting">亲爱的安宇</div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="question-label">
+    <span>🍎</span>
+    请问今天有几种苹果？
+  </div>
+
+  <div class="input-row">
+    <input type="number" id="appleCount" min="1" max="99" placeholder="输入苹果数量" />
+    <button class="btn-roll" onclick="rollApple()">🎲 让小胡决定！</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <div class="result-label">今天小胡为你选的是第</div>
+    <div class="result-num" id="resultNum">—</div>
+    <div class="result-label">号苹果 🍎</div>
+
+    <div class="result-msg" id="resultMsg"></div>
+
+    <div class="warning-row">
+      <span>🦊</span>
+      <span>请和小胡汇报用餐体验，否则他会因为心情值过低开始掉毛……</span>
+    </div>
+
+
+  </div>
+
+  <div class="fox-footer">
+    由小胡精心制作
+    <div class="paw-trail">🐾 🐾 🐾 🐾 🐾</div>
+  </div>
+</div>
+
+<script>
+  const msgs = [
+    "小胡掐指一算，今日最佳苹果非它莫属！一定要细细品味哦～",
+    "小胡的大尾巴扫过苹果堆，第 {n} 号发出了耀眼的光芒！",
+    "经过小胡严格的气味鉴定，第 {n} 号苹果今日香气最为迷人！",
+    "小胡闭眼冥想三秒，命运的齿轮停在了第 {n} 号！",
+    "小胡用爪子戳了戳每一个苹果，第 {n} 号戳感最佳！",
+    "根据小胡独家研发的苹果玄学，第 {n} 号今日运势爆棚！",
+  ];
+
+  function rollApple() {
+    const input = document.getElementById('appleCount');
+    const val = parseInt(input.value);
+    if (!val || val < 1) {
+      input.focus();
+      input.style.borderColor = '#ff4040';
+      setTimeout(() => input.style.borderColor = '#ffc48a', 1000);
+      return;
+    }
+    const n = Math.floor(Math.random() * val) + 1;
+    document.getElementById('resultNum').textContent = n;
+    const template = msgs[Math.floor(Math.random() * msgs.length)];
+    document.getElementById('resultMsg').textContent = template.replace('{n}', n);
+    const box = document.getElementById('resultBox');
+    box.classList.add('show');
+    document.getElementById('thanksMsg').classList.remove('show');
+    document.getElementById('reportArea').classList.remove('show');
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function toggleReport() {
+    const area = document.getElementById('reportArea');
+    area.classList.toggle('show');
+    if (area.classList.contains('show')) {
+      document.getElementById('reportText').focus();
+    }
+  }
+
+  function submitReport() {
+    const text = document.getElementById('reportText').value.trim();
+    if (!text) {
+      document.getElementById('reportText').focus();
+      return;
+    }
+    document.getElementById('reportArea').classList.remove('show');
+    document.getElementById('thanksMsg').classList.add('show');
+  }
+</script>
+</body>
+</html>
